@@ -1,0 +1,16 @@
+# Never commit the workbook: it holds private training data and athletes' names
+*.xlsm
+*.xlsx
+*.zip
+releases/*.apk.tmp
+reference/macon-reference.png
+~$*
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+android/.gradle/
+android/app/build/
+android/build/
+www/
+dist/

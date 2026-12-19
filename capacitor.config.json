@@ -1,0 +1,8 @@
+{
+  "appId": "com.rowingprogs.app",
+  "appName": "Rowing Progs",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
