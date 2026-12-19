@@ -1,6 +1,6 @@
 {
-  "name": "Rowing progs",
-  "short_name": "Progs",
+  "name": "RowData",
+  "short_name": "RowData",
   "description": "Rowing records, averages, crew progs and a prog calculator.",
   "start_url": "./",
   "scope": "./",

@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rowing progs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RowData</title>
 <meta name="theme-color" content="#d7263d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,30 +15,30 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#121417,#eef0f3);--soft:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f4f6f8,#171c23);--red:#d7263d;--blue:light-dark(#1d4ed8,#6f97ff);--ok:light-dark(#0f7a4a,#4fd18f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 .scroll{overflow-x:auto}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 select,input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
-main{max-width:760px;margin:0 auto;padding:0 16px}
+main{max-width:760px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--red);color:#fff;padding:18px 16px 16px}
+header{background:var(--red);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
 header div{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:end;gap:12px}
 header h1{font-size:40px}
 header p{margin:0;font-size:13px;opacity:.9;text-align:right}
 </style>
-<header><div><h1>Rowing progs</h1><p id="upd">Loading data…</p></div></header>
+<header><div><h1>RowData</h1><p id="upd">Loading data…</p></div></header>
 
 <style>
 nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{min-height:60px;border:0;background:none;font-weight:600;color:var(--soft);border-top:3px solid transparent}
+nav button{min-height:calc(60px + env(safe-area-inset-bottom));border:0;background:none;font-weight:600;color:var(--soft);border-top:3px solid transparent;padding-bottom:env(safe-area-inset-bottom)}
 nav button[aria-current=true]{color:var(--ink);border-top-color:var(--red)}
 section[data-v]{display:none;padding-top:16px}section[data-v].on{display:block}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;margin-bottom:14px}
@@ -96,8 +96,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div><label for="kDist">Distance (m)</label><input id="kDist" inputmode="numeric" value="2000"></div>
   </div>
   <div class="row">
-    <div><label for="kTime">Time (m:ss.s)</label><input id="kTime" inputmode="decimal" placeholder="6:05.0"></div>
-    <div><label for="kSplit">or split /500m</label><input id="kSplit" inputmode="decimal" placeholder="1:31.2"></div>
+    <div><label for="kTime">Time (m:ss.s)</label><input id="kTime" type="text" inputmode="text" autocomplete="off" placeholder="6:05.0"></div>
+    <div><label for="kSplit">or split /500m</label><input id="kSplit" type="text" inputmode="text" autocomplete="off" placeholder="1:31.2"></div>
   </div>
   <div class="figs" id="kOut"></div>
   <h2>Time for a target prog</h2>
@@ -250,7 +250,11 @@ function renderRecords(){
   const ps=win.map(r=>progOf(cls,r.t,r.dist)||0),lo=Math.min(...ps)-0.03,hi=Math.max(...ps);
   if(!win.some(w=>w.year===pickYear))pickYear=win[win.length-1].year;
   $('rBars').innerHTML=win.map((r,i)=>`<button class="bar" data-y="${r.year}" aria-pressed="${r.year===pickYear}"><span>${r.year}</span><i style="width:${ps[i]?Math.max(4,(ps[i]-lo)/(hi-lo)*100):4}%"></i><s>${fmt(r.t)} · ${pct(ps[i]||null)}</s></button>`).join('');
-  const fin=rs.filter(r=>r.year===pickYear).sort((a,b)=>a.pos-b.pos),w=fin[0]?.t;
+  const yearRows=rs.filter(r=>r.year===pickYear).sort((a,b)=>(+a.pos||999)-(+b.pos||999));
+  const fin=yearRows.length===1
+    ?yearRows.map(r=>({...r,pos:Number.isFinite(+r.pos)&&+r.pos>0?+r.pos:1}))
+    :yearRows;
+  const w=fin.find(r=>+r.pos===1)?.t||fin[0]?.t;
   $('rFinalH').textContent=`${pickYear}${aFinal.length?' A final':isHead?' head race':' results'}`;
   $('rFinal').innerHTML='<thead><tr><th>Pos</th><th>Club</th><th class="n">Time</th><th class="n">% win</th><th class="n">Prog</th></tr></thead><tbody>'+fin.map(r=>`<tr><td>${esc(r.pos)}</td><td>${esc(r.club)}${r.crew&&r.crew.length<3?' '+esc(r.crew):''}</td><td class="n">${fmt(r.t)}</td><td class="n">${pct(w/r.t)}</td><td class="n">${pct(progOf(cls,r.t,r.dist))}</td></tr>`).join('')+'</tbody>';
 }

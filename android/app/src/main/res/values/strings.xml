@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Rowing Progs</string>
-    <string name="title_activity_main">Rowing Progs</string>
+    <string name="app_name">RowData</string>
+    <string name="title_activity_main">RowData</string>
     <string name="package_name">com.rowingprogs.app</string>
     <string name="custom_url_scheme">com.rowingprogs.app</string>
 </resources>

@@ -1,4 +1,4 @@
-# Rowing progs
+# RowData
 
 A phone-friendly app for rowing results and prognostics:
 
@@ -85,7 +85,7 @@ It then opens full-screen with its own icon, like any other app.
 
 The repository includes a direct-install debug APK at:
 
-- [Rowing-Progs.apk](./releases/Rowing-Progs.apk)
+- [RowData.apk](./releases/RowData.apk)
 
 On Android, open the repository or downloaded APK, allow installation from browser/file-manager downloads if prompted, and select **Install**. For a Play Store release, generate a signed release AAB in Android Studio.
 

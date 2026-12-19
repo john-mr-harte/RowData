@@ -1,6 +1,6 @@
 // Offline support. App files: served from cache, refreshed in the background.
 // Data files: network first, so new results show as soon as they are pushed; cache when offline.
-const CACHE = 'progs-v5';
+const CACHE = 'rowdata-v1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
