@@ -1,0 +1,41 @@
+RowData - Proprietary Licence
+Copyright (c) 2026 John Harte. All rights reserved.
+
+1. What you may do
+   You may use the RowData app, as published by the copyright holder on its
+   official website or as the official Android APK, for personal, non-commercial
+   purposes. You may view the source code in its official repository.
+
+2. What you may not do
+   Without prior written permission from the copyright holder, you may not:
+   a. copy, modify, adapt, translate or make derivative works of the software;
+   b. publish, distribute, sublicense, sell, rent or host the software, or any
+      part or modified version of it;
+   c. use the software, or any part of it, for commercial purposes;
+   d. extract, scrape or republish the compiled data files in bulk, or use the
+      software or those files to train machine learning models;
+   e. remove or alter this notice.
+
+3. GitHub
+   Nothing in this licence limits the rights that GitHub's Terms of Service give
+   to other GitHub users, such as viewing and forking a public repository on
+   GitHub. Those terms give no further right to use the software.
+
+4. Third-party material
+   This licence does not cover third-party components, such as Capacitor, Gradle,
+   the AndroidX libraries and the Barlow fonts, which keep their own licences. It
+   claims no ownership of individual race results, names or points published by
+   their original sources.
+
+5. No warranty
+   The software and data are provided "as is", without warranty of any kind,
+   express or implied, including accuracy, merchantability, fitness for a
+   particular purpose and non-infringement. To the fullest extent permitted by
+   law, the copyright holder is not liable for any claim, damages or other
+   liability arising from the software or data, or from their use.
+
+6. Ending of permission
+   The permissions in section 1 end automatically if you break these terms.
+
+All rights not expressly granted are reserved. To ask for permission, contact the
+copyright holder through https://github.com/john-mr-harte.

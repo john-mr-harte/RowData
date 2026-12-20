@@ -139,4 +139,4 @@ The Android app already wraps this code with [Capacitor](https://capacitorjs.com
 
 ## Licence
 
-No licence is included yet, which means others may use the app but not copy or reuse the code. If you want others to be able to contribute or reuse it, add a `LICENSE` file (MIT is the usual choice for small projects).
+Copyright (c) 2026 John Harte. All rights reserved. You may use the published app for personal, non-commercial purposes, but not copy, modify, redistribute or sell the code or data without written permission. See [LICENSE](./LICENSE).
