@@ -39,16 +39,18 @@ function render() {
   const all = byClub.get(club);
   setOptions($('uEvent'), [['', 'All competitions'], ...unique(all.map(row => row.event)).sort()]);
   const inEvent = all.filter(row => !$('uEvent').value || row.event === $('uEvent').value);
-  setOptions($('uClass'), [['', 'All classes'], ...unique(inEvent.map(row => row.class)).sort()]);
-  const rows = inEvent.filter(row => !$('uClass').value || row.class === $('uClass').value)
+  setOptions($('uYear'), [['', 'All years'], ...unique(inEvent.map(row => row.year)).sort((a, b) => b - a)]);
+  const inYear = inEvent.filter(row => !$('uYear').value || row.year === +$('uYear').value);
+  setOptions($('uClass'), [['', 'All classes'], ...unique(inYear.map(row => row.class)).sort()]);
+  const rows = inYear.filter(row => !$('uClass').value || row.class === $('uClass').value)
     .sort((a, b) => b.year - a.year || a.event.localeCompare(b.event) || (b.prog ?? 0) - (a.prog ?? 0));
 
   const wins = rows.filter(row => row.catWin === 1).length;
   const rated = rows.filter(row => row.prog);
   const best = rated.length ? rated.reduce((a, b) => (b.prog > a.prog ? b : a)) : null;
   const figure = (label, value, note) => `<div class="fig"><span>${label}</span><b>${value}</b><span>${escapeHtml(note)}</span></div>`;
-  const years = rows.map(row => row.year);
-  $('uFigs').innerHTML = figure('Results', rows.length, `${Math.min(...years)} to ${Math.max(...years)}`)
+  const [first, last] = [Math.min(...rows.map(row => row.year)), Math.max(...rows.map(row => row.year))];
+  $('uFigs').innerHTML = figure('Results', rows.length, first === last ? String(first) : `${first} to ${last}`)
     + figure('Wins', wins, 'category wins')
     + figure('Best prog', formatPercent(best?.prog), best ? `${best.class} ${best.event} ${best.year}` : '');
   $('uNote').textContent = rows.length > MAX_ROWS ? `Showing the latest ${MAX_ROWS} of ${rows.length}.` : '';
@@ -72,7 +74,7 @@ export async function open() {
 }
 
 export function init() {
-  for (const id of ['uClub', 'uEvent', 'uClass']) $(id).addEventListener('change', () => { if (byClub) render(); });
+  for (const id of ['uClub', 'uEvent', 'uYear', 'uClass']) $(id).addEventListener('change', () => { if (byClub) render(); });
 }
 
 export function update() {
