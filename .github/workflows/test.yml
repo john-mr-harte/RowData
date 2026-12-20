@@ -11,7 +11,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7 # v5 and older cannot fetch SHA-256 repositories like this one
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
