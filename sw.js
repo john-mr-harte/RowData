@@ -1,11 +1,11 @@
 // Offline support. App files: served from cache, refreshed in the background.
 // Data files: network first, so new results show as soon as they are pushed; cache when offline.
 // Bump CACHE whenever an app file changes, and list every new app file in SHELL.
-const CACHE = 'rowdata-v2';
+const CACHE = 'rowdata-v3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/data.js', 'js/dom.js', 'js/format.js',
-  'js/views/calc.js', 'js/views/crews.js', 'js/views/data-info.js',
+  'js/app.js', 'js/chart.js', 'js/clubs.js', 'js/data.js', 'js/dom.js', 'js/format.js', 'js/rules.js',
+  'js/views/builder.js', 'js/views/calc.js', 'js/views/clubs.js', 'js/views/crews.js', 'js/views/data-info.js', 'js/views/lineups.js',
   'js/views/prog-times.js', 'js/views/records.js', 'js/views/training.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];

@@ -25,6 +25,15 @@ export const formatPercent = ratio => (ratio == null || !isFinite(ratio) ? '—'
 /** "2026-11-14" as "14/11/2026". */
 export const formatDate = iso => iso.split('-').reverse().join('/');
 
+/** "2026-11-14" as "14 Nov". */
+export function shortDate(iso) {
+  const [, month, day] = iso.split('-').map(Number);
+  return `${day} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][month - 1]}`;
+}
+
+/** The workbook's "Surname,First" as "First Surname". */
+export const displayName = name => String(name).split(',').map(part => part.trim()).reverse().join(' ');
+
 /** Days from 1 September of the season the date falls in (August counts towards the new season). */
 export function seasonDay(iso) {
   const date = new Date(iso + 'T12:00:00');

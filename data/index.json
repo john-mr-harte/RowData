@@ -1,10 +1,12 @@
 {
- "schema": 1,
+ "schema": 2,
  "updated": "2026-12-20",
  "files": [
   "bench.json",
   "heads/2025-26.json",
   "heads/2026-27.json",
+  "lineups.json",
+  "points.json",
   "progs.json",
   "results/brit-bucs-head-2023.json",
   "results/brit-bucs-regatta-2021.json",
@@ -51,6 +53,7 @@
    "event": "BUCS Head",
    "year": 2023,
    "date": "2023-02-19",
+   "perDay": false,
    "rows": 344
   },
   {
@@ -58,6 +61,7 @@
    "event": "BUCS Regatta",
    "year": 2021,
    "date": "2021-06-12",
+   "perDay": false,
    "rows": 535
   },
   {
@@ -65,6 +69,7 @@
    "event": "BUCS Regatta",
    "year": 2022,
    "date": "2022-05-01",
+   "perDay": false,
    "rows": 902
   },
   {
@@ -72,6 +77,7 @@
    "event": "BUCS Regatta",
    "year": 2023,
    "date": "2023-05-01",
+   "perDay": false,
    "rows": 896
   },
   {
@@ -79,6 +85,7 @@
    "event": "BUCS Regatta",
    "year": 2024,
    "date": "2024-05-01",
+   "perDay": false,
    "rows": 893
   },
   {
@@ -86,6 +93,7 @@
    "event": "BUCS Regatta",
    "year": 2025,
    "date": "2025-05-05",
+   "perDay": false,
    "rows": 1003
   },
   {
@@ -93,6 +101,7 @@
    "event": "Henley Royal Regatta",
    "year": 2016,
    "date": "2016-07-03",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -100,6 +109,7 @@
    "event": "Henley Royal Regatta",
    "year": 2017,
    "date": "2017-07-02",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -107,6 +117,7 @@
    "event": "Henley Royal Regatta",
    "year": 2018,
    "date": "2018-07-08",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -114,6 +125,7 @@
    "event": "Henley Royal Regatta",
    "year": 2019,
    "date": "2019-07-07",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -121,6 +133,7 @@
    "event": "Henley Royal Regatta",
    "year": 2021,
    "date": "2021-08-15",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -128,6 +141,7 @@
    "event": "Henley Royal Regatta",
    "year": 2022,
    "date": "2022-07-03",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -135,6 +149,7 @@
    "event": "Henley Royal Regatta",
    "year": 2023,
    "date": "2023-07-02",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -142,6 +157,7 @@
    "event": "Henley Royal Regatta",
    "year": 2024,
    "date": "2024-07-07",
+   "perDay": false,
    "rows": 4
   },
   {
@@ -149,6 +165,7 @@
    "event": "Henley Royal Regatta",
    "year": 2025,
    "date": "2025-07-06",
+   "perDay": false,
    "rows": 4
   },
   {
@@ -156,6 +173,7 @@
    "event": "Henley Royal Regatta",
    "year": 2026,
    "date": "2026-07-05",
+   "perDay": false,
    "rows": 4
   },
   {
@@ -163,6 +181,7 @@
    "event": "HWR",
    "year": 2024,
    "date": "2024-06-24",
+   "perDay": false,
    "rows": 8
   },
   {
@@ -170,6 +189,7 @@
    "event": "HWR TT",
    "year": 2021,
    "date": "2021-06-16",
+   "perDay": false,
    "rows": 16
   },
   {
@@ -177,6 +197,7 @@
    "event": "HWR TT",
    "year": 2022,
    "date": "2022-06-16",
+   "perDay": false,
    "rows": 16
   },
   {
@@ -184,6 +205,7 @@
    "event": "HWR TT",
    "year": 2023,
    "date": "2023-06-16",
+   "perDay": false,
    "rows": 16
   },
   {
@@ -191,6 +213,7 @@
    "event": "HWR TT",
    "year": 2024,
    "date": "2024-06-16",
+   "perDay": false,
    "rows": 16
   },
   {
@@ -198,6 +221,7 @@
    "event": "Met Regatta",
    "year": 2026,
    "date": "2026-05-31",
+   "perDay": true,
    "rows": 744
   },
   {
@@ -205,6 +229,7 @@
    "event": "Cork Regatta",
    "year": 2026,
    "date": "2026-06-20",
+   "perDay": false,
    "rows": 84
   },
   {
@@ -212,6 +237,7 @@
    "event": "Dublin Head",
    "year": 2026,
    "date": "2026-11-14",
+   "perDay": false,
    "rows": 22
   },
   {
@@ -219,6 +245,7 @@
    "event": "Erne Fours HoR",
    "year": 2026,
    "date": "2026-11-07",
+   "perDay": false,
    "rows": 181
   },
   {
@@ -226,6 +253,7 @@
    "event": "Irish Championships",
    "year": 2014,
    "date": "2014-07-12",
+   "perDay": false,
    "rows": 2
   },
   {
@@ -233,6 +261,7 @@
    "event": "Irish Championships",
    "year": 2015,
    "date": "2015-07-12",
+   "perDay": false,
    "rows": 1
   },
   {
@@ -240,6 +269,7 @@
    "event": "Irish Championships",
    "year": 2016,
    "date": "2016-07-12",
+   "perDay": false,
    "rows": 7
   },
   {
@@ -247,6 +277,7 @@
    "event": "Irish Championships",
    "year": 2017,
    "date": "2017-07-01",
+   "perDay": false,
    "rows": 217
   },
   {
@@ -254,6 +285,7 @@
    "event": "Irish Championships",
    "year": 2018,
    "date": "2018-07-01",
+   "perDay": false,
    "rows": 8
   },
   {
@@ -261,6 +293,7 @@
    "event": "Irish Championships",
    "year": 2019,
    "date": "2019-07-01",
+   "perDay": false,
    "rows": 194
   },
   {
@@ -268,6 +301,7 @@
    "event": "Irish Championships",
    "year": 2021,
    "date": "2021-07-01",
+   "perDay": false,
    "rows": 180
   },
   {
@@ -275,6 +309,7 @@
    "event": "Irish Championships",
    "year": 2022,
    "date": "2022-07-01",
+   "perDay": false,
    "rows": 235
   },
   {
@@ -282,6 +317,7 @@
    "event": "Irish Championships",
    "year": 2023,
    "date": "2023-07-01",
+   "perDay": false,
    "rows": 6
   },
   {
@@ -289,6 +325,7 @@
    "event": "Irish Championships",
    "year": 2024,
    "date": "2024-07-01",
+   "perDay": false,
    "rows": 258
   },
   {
@@ -296,6 +333,7 @@
    "event": "Irish Championships",
    "year": 2025,
    "date": "2025-07-12",
+   "perDay": false,
    "rows": 286
   },
   {
@@ -303,6 +341,7 @@
    "event": "Irish Championships",
    "year": 2026,
    "date": "2026-07-12",
+   "perDay": false,
    "rows": 305
   },
   {
@@ -310,6 +349,7 @@
    "event": "QUB HoR",
    "year": 2026,
    "date": "2026-11-28",
+   "perDay": false,
    "rows": 160
   }
  ]

@@ -2,10 +2,12 @@
 
 A phone-friendly app for rowing results and prognostics:
 
-- **Records**: fastest, average and slowest winning times (with progs) for any class and level at the Irish Championships, BUCS and HWR, and every A final by year.
-- **VIIIs**: an eight's head-race progs through the season against previous seasons, against the champs target progs, and against another crew. Plus a ranking by prog for any head race.
-- **Prog times**: raw 2k benchmark times and splits for Rowing Ireland, world records and U23 classes.
-- **Calc**: time or split to prog, split, 2k equivalent and speed; target prog to the time and split needed.
+- **Records**: fastest, average and slowest winning times (with progs) for any class and level at each competition, and the results for every year. The Met's two days are kept separate.
+- **VIIIs**: up to six eights compared through a season against the champs target progs, with results, line-ups, changes between races, rower histories and a ranking for each race.
+- **Builder**: put a crew together from the Rowing Ireland points list and see its points, the lowest level it can enter and the points to spare.
+- **Clubs**: every result for one club across all competitions.
+- **Calc**: time or split to prog, target prog to time, and training speeds at each stroke rate.
+- **More**: training sessions, benchmark prog times, and what data is loaded.
 
 It is a static web app (plain HTML, CSS and JavaScript modules, no build step) that reads JSON files from `data/`. It can be hosted free on GitHub Pages, installs on a phone's home screen, and works offline with the last data it loaded.
 
@@ -17,6 +19,9 @@ css/app.css             styles
 js/app.js               entry point: tabs, loading, service worker
 js/data.js              loads data/ and keeps an offline copy
 js/format.js            pure helpers (times, dates, prog); unit tested
+js/rules.js             points limits and the rate/speed model; unit tested
+js/clubs.js             merges the different spellings of each club; unit tested
+js/chart.js             the VIIIs season chart
 js/dom.js               DOM and saved-choice helpers
 js/views/*.js           one file per tab
 sw.js                   offline support
@@ -27,10 +32,12 @@ data/                   the data the app reads (generated, do not edit by hand)
   import.json           validation report from the last import
   bench.json            benchmark 2k times (RI, WR, U23) and championship target progs
   progs.json            training sessions
+  lineups.json          who sat where in each VIII race
+  points.json           rower points lists and the points limits
   results/*.json        one file per event per year
   heads/*.json          one file per season of VIII races
 tools/update_data.py    rebuilds data/ from the progs workbook
-tools/config.json       VIII race events to leave out, and the head-race benchmark class
+tools/config.json       VIII race events to leave out, two-day regattas, and the head-race benchmark class
 scripts/                local server and Android packaging helpers
 tests/                  importer and app tests
 android/                Capacitor Android project
@@ -61,11 +68,15 @@ It finds each table by its header row and reads columns by name, so columns can 
 | Irish Event Data | every result | `data/results/irl-*.json` |
 | British Event Data | every result | `data/results/brit-*.json` |
 | VIII Races | season, date, event, VIII, level, distance, time | `data/heads/<season>.json` |
+| VIII Seats | crew, seat, rower, club, sweep points | `data/lineups.json` |
+| Rower Points, MasterData (points limits) | scull and sweep points for each list | `data/points.json` |
 | Progs | session, rate, distance, time, prog, rate-adjusted prog | `data/progs.json` |
 | MasterData | benchmark times and race rates | `data/bench.json` |
 | Irish Event Data (Championships Averages) | BM8+ winning averages, used as target progs | `data/bench.json` |
 
 Seasons come from the workbook's own Season column. After an import, check the printed warnings: exact duplicate rows and rows with no level, class or time are listed in `data/import.json`.
+
+To add a competition, add its rows to `BritEvent` or `IreEvent`. Use `Head` in the Final column for a head race. If it is a regatta where each day is a separate competition, add its name to `two_day_events` in `tools/config.json`. If a club shows up twice in the Clubs tab, add the odd spelling to `js/clubs.js`.
 
 The workbook itself is not committed (see `.gitignore`).
 

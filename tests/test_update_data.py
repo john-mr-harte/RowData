@@ -74,6 +74,25 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(ud.ImportFailed):
             ud.export_bench(master, irish, "BW8+")
 
+    def test_lineups_group_seats_by_entry(self):
+        entry, day = "25-26|Dublin HOR|QUB 1st VIII|Inter", datetime.datetime(2025, 10, 25)
+        rows = [ud.SEAT_HEADERS,
+                [entry, day, "Dublin HOR", "QUB 1st VIII", "Stroke", "Moore,Henry", 1, "QUBBC", 580],
+                [entry, day, "Dublin HOR", "QUB 1st VIII", "Cox", "Smith,Ann", 2, "QUBBC", None]]
+        self.assertEqual(ud.export_lineups(rows)["rows"], [
+            ["2025-26", "2025-10-25", "Dublin HOR", "QUB 1st VIII", "Inter",
+             [["Stroke", "Moore,Henry", "QUBBC", 580], ["Cox", "Smith,Ann", "QUBBC", None]]]])
+
+    def test_points_merge_lists_and_clubs(self):
+        def rower(season, club, sweep):
+            return [season, datetime.datetime(2026, 1, 1), club, "Moore,Henry", "Male", "Rower", 10, "", "",
+                    sweep, "", "", 7]
+        rows = [ud.POINTS_HEADERS, rower("25-26", "Lee", 20), rower("26-27", "Lee", 30), rower("26-27", "UCC", 30)]
+        points = ud.export_points(rows, [ud.LIMIT_HEADERS, ["Club", 2000, 1000, None, 250], [None] * 5])
+        self.assertEqual(points["rows"], [[7, "Moore,Henry", "Male", ["Lee", "UCC"],
+                                           {"2025-26": [10, 20], "2026-27": [10, 30]}]])
+        self.assertEqual(points["limits"], {"Club": {"8+": 2000, "4+": 1000, "2x/-": None, "1x": 250}})
+
 
 class ValidationTests(unittest.TestCase):
     def test_report(self):

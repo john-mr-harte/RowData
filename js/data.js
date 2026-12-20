@@ -7,9 +7,11 @@ const DB_STORE = 'json';
 export const state = {
   updated: null,
   resultIndex: [],
-  results: new Map(), // file -> { year, rows: [objects] }
+  results: new Map(), // file -> { year, perDay, rows: [objects] }
   heads: [], // [{ season, rows: [objects] }]
   sessions: [],
+  lineups: [],
+  points: { rows: [], dates: {}, limits: {} },
   bench: { rows: [], headTargets: {}, headClass: 'BM8+' },
   benchTimes: {}, // "RI|BM8+" -> seconds
 };
@@ -75,6 +77,10 @@ export async function loadCoreData() {
     .map(name => ({ season: docs.get(name).season, rows: toObjects(docs.get(name)) }));
   const sessions = docs.get('progs.json');
   if (sessions) state.sessions = toObjects(sessions);
+  const lineups = docs.get('lineups.json');
+  if (lineups) state.lineups = toObjects(lineups);
+  const points = docs.get('points.json');
+  if (points) state.points = { ...points, rows: toObjects(points) };
   const bench = docs.get('bench.json');
   if (bench) {
     state.bench = { ...bench, rows: toObjects(bench) };
@@ -84,18 +90,18 @@ export async function loadCoreData() {
 
 export async function loadCompetition(event) {
   const missing = state.resultIndex.filter(entry => entry.event === event && !state.results.has(entry.file));
-  await Promise.all(missing.map(async ({ file, year }) => {
+  await Promise.all(missing.map(async ({ file, year, perDay }) => {
     const doc = await loadFile(file);
     if (!doc) throw new Error('Could not load ' + file);
-    state.results.set(file, { year, rows: toObjects(doc) });
+    state.results.set(file, { year, perDay, rows: toObjects(doc) });
   }));
 }
 
 export const resultsFor = event => state.resultIndex
   .filter(entry => entry.event === event && state.results.has(entry.file))
   .flatMap(({ file }) => {
-    const { year, rows } = state.results.get(file);
-    return rows.map(row => ({ ...row, year }));
+    const { year, perDay, rows } = state.results.get(file);
+    return rows.map(row => ({ ...row, year, perDay }));
   });
 
 /** Rowing Ireland benchmark time for a class. */

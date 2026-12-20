@@ -1,4 +1,5 @@
 {
   "exclude_head_events": ["Pieces"],
+  "two_day_events": ["Met Regatta"],
   "head_class": "BM8+"
 }

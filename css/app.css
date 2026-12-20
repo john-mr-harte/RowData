@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#121417,#eef0f3);--soft:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f4f6f8,#171c23);--red:#d7263d;--blue:light-dark(#1d4ed8,#6f97ff);--ok:light-dark(#0f7a4a,#4fd18f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#121417,#eef0f3);--soft:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f4f6f8,#171c23);--red:#d7263d;--blue:light-dark(#1d4ed8,#6f97ff);--ok:light-dark(#0f7a4a,#4fd18f);--series-1:light-dark(#257de0,#338ced);--series-2:light-dark(#f47230,#e76624);--series-3:light-dark(#00b894,#00a888);--series-4:light-dark(#f2a600,#d28e05);--series-5:light-dark(#ee7fac,#e24d8b);--series-6:light-dark(#008a17,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -38,3 +38,27 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--soft);font-weight:500}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .up{color:var(--ok)}.dn{color:var(--red)}
+
+/* shared controls */
+[hidden]{display:none!important}
+.end{align-self:end}
+.nowrap{white-space:nowrap}
+.action{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
+.action.quiet{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.action:disabled{opacity:.5}
+.link{border:0;background:none;padding:6px 0;text-align:left;color:var(--blue);font-weight:500;cursor:pointer}
+.link:disabled{color:var(--soft);cursor:default}
+.tag{display:inline-block;padding:0 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.mark td{background:var(--card);font-weight:600}
+.menu{display:block;width:100%;padding:14px;margin-bottom:10px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+.menu span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+/* VIIIs chart */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips p{margin:0}
+.chip{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:14px}
+.chart{position:relative}
+.chart svg{display:block;touch-action:pan-y}
+.tip{position:absolute;top:0;max-width:240px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 4px 14px rgb(0 0 0/.18);font-size:13px;line-height:1.35;pointer-events:none}
+.tip div+div{margin-top:6px}
+.tip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}

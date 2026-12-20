@@ -10,13 +10,16 @@ move or be added without breaking the import:
     Irish Event Data    -> data/results/irl-<event>-<year>.json
     British Event Data  -> data/results/brit-<event>-<year>.json
     VIII Races          -> data/heads/<season>.json
+    VIII Seats          -> data/lineups.json
+    Rower Points        -> data/points.json (with the points limits from MasterData)
     Progs               -> data/progs.json
     MasterData          -> data/bench.json (with target progs from Irish Event Data)
 
 It also writes data/index.json (the list of files) and data/import.json (the
 validation report). Nothing in data/ is touched unless every table was read.
 
-Head-race events listed in tools/config.json "exclude_head_events" are left out.
+tools/config.json: "exclude_head_events" are left out of the VIII races, and
+"two_day_events" are regattas where each day is a separate competition.
 """
 import collections
 import datetime
@@ -30,7 +33,8 @@ import openpyxl
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 CONFIG = json.loads((ROOT / "tools" / "config.json").read_text(encoding="utf-8"))
-SCHEMA = 1
+SCHEMA = 2
+REFERENCE_FILES = {"bench.json", "points.json", "lineups.json"}  # not counted as results
 
 RESULT_HEADERS = ["Event", "Day", "Level", "Date", "Class", "Final", "Position", "Num", "Crew", "Club",
                   "Lane", "Time", "Dist(m)", "% Class", "RI Prog", "Cat Win"]
@@ -39,6 +43,10 @@ SESSION_HEADERS = ["Date", "Dataset", "Class", "British Event", "British Level",
                    "Location", "Shell", "Comment"]
 BENCH_HEADERS = ["Class", "Event", "Year", "Club Country", "Time", "Split", "Distance"]
 RATE_HEADERS = ["Class", "Race Rate"]
+SEAT_HEADERS = ["Entry ID", "Date", "Event", "VIII", "Seat", "Rower", "Rower ID", "Rower Club", "Sweep Pts"]
+POINTS_HEADERS = ["Season", "Points Date", "Club", "Name", "Gender", "Type", "Scull Pts", "Scull Grade",
+                  "Scull Novice", "Sweep Pts", "Sweep Grade", "Sweep Novice", "Rower ID"]
+LIMIT_HEADERS = ["Level", "8+", "4+", "2x/-", "1x"]
 TARGET_HEADERS = ["Class", "Senior", "Inter", "Club", "Novice"]
 TARGET_LEVELS = ["Senior", "Inter", "Club"]
 
@@ -119,7 +127,7 @@ def season_name(code):
 
 # ---------- exports ----------
 
-def export_results(rows, source, sheet):
+def export_results(rows, source, sheet, two_day_events=()):
     groups = {}
     for row in read_table(rows, RESULT_HEADERS, sheet):
         date, time = iso(row["Date"]), seconds(row["Time"])
@@ -128,6 +136,7 @@ def export_results(rows, source, sheet):
         event, year = str(row["Event"]).strip(), int(date[:4])
         doc = groups.setdefault((event, year), {
             "source": source, "event": event, "year": year, "date": date,
+            "perDay": event in two_day_events,
             "cols": ["day", "level", "class", "final", "pos", "crew", "club", "lane", "t", "dist",
                      "pctClass", "riProg", "catWin"],
             "rows": [],
@@ -162,6 +171,44 @@ def export_heads(rows, excluded_events):
         } for season, race_rows in seasons.items()
     }
     return files, excluded
+
+
+def export_lineups(rows):
+    """One row per crew per race, with its seats as [seat, rower, club, sweep points]."""
+    crews = {}
+    for row in read_table(rows, SEAT_HEADERS, "VIII Seats"):
+        if not row["Entry ID"]:
+            continue
+        season, _, _, level = row["Entry ID"].split("|")
+        crew = crews.setdefault(row["Entry ID"], [
+            season_name(season), iso(row["Date"]), text(row["Event"]), text(row["VIII"]), level, []])
+        crew[-1].append([text(row["Seat"]), text(row["Rower"]), text(row["Rower Club"]), number(row["Sweep Pts"])])
+    return {
+        "cols": ["season", "date", "event", "crew", "level", "seats"],
+        "rows": sorted(crews.values(), key=lambda crew: crew[1]),
+    }
+
+
+def export_points(rows, master_rows):
+    """One row per rower, with [scull, sweep] points for each points list."""
+    dates, rowers = {}, {}
+    for row in read_table(rows, POINTS_HEADERS, "Rower Points"):
+        if not row["Season"] or not row["Name"]:
+            continue
+        season = season_name(row["Season"])
+        dates[season] = iso(row["Points Date"])
+        rower = rowers.setdefault(row["Rower ID"], [row["Rower ID"], text(row["Name"]), text(row["Gender"]), [], {}])
+        if text(row["Club"]) not in rower[3]:  # some rowers are registered with two clubs
+            rower[3].append(text(row["Club"]))
+        rower[4][season] = [number(row["Scull Pts"], 0), number(row["Sweep Pts"], 0)]
+    limits = {row["Level"]: {boat: number(row[boat]) for boat in LIMIT_HEADERS[1:]}
+              for row in read_table(master_rows, LIMIT_HEADERS, "MasterData") if row["Level"] in TARGET_LEVELS}
+    return {
+        "cols": ["id", "name", "gender", "clubs", "points"],
+        "rows": sorted(rowers.values(), key=lambda rower: rower[1]),
+        "dates": dates,
+        "limits": limits,
+    }
 
 
 def export_sessions(rows):
@@ -224,7 +271,7 @@ def validate(files, workbook, excluded):
         "workbook": workbook,
         "updated": datetime.date.today().isoformat(),
         "status": "review" if duplicates or missing else "ok",
-        "rows": sum(len(doc["rows"]) for name, doc in files.items() if name != "bench.json"),
+        "rows": sum(len(doc["rows"]) for name, doc in files.items() if name not in REFERENCE_FILES),
         "duplicates": duplicates,
         "missingRequired": missing,
         "excludedRows": excluded,
@@ -237,7 +284,7 @@ def build_index(files):
         "updated": datetime.date.today().isoformat(),
         "files": sorted(files),
         "resultIndex": [{"file": name, "event": doc["event"], "year": doc["year"], "date": doc["date"],
-                         "rows": len(doc["rows"])}
+                         "perDay": doc["perDay"], "rows": len(doc["rows"])}
                         for name, doc in sorted(files.items()) if name.startswith("results/")],
     }
 
@@ -258,14 +305,17 @@ def build(workbook_path, config):
             raise ImportFailed(f"There is no sheet called {name!r}")
         return list(workbook[name].iter_rows(values_only=True))
 
-    irish = sheet("Irish Event Data")
+    irish, master = sheet("Irish Event Data"), sheet("MasterData")
+    two_day_events = set(config["two_day_events"])
     heads, excluded = export_heads(sheet("VIII Races"), set(config["exclude_head_events"]))
     files = {
-        **export_results(irish, "irl", "Irish Event Data"),
-        **export_results(sheet("British Event Data"), "brit", "British Event Data"),
+        **export_results(irish, "irl", "Irish Event Data", two_day_events),
+        **export_results(sheet("British Event Data"), "brit", "British Event Data", two_day_events),
         **heads,
         "progs.json": export_sessions(sheet("Progs")),
-        "bench.json": export_bench(sheet("MasterData"), irish, config["head_class"]),
+        "bench.json": export_bench(master, irish, config["head_class"]),
+        "lineups.json": export_lineups(sheet("VIII Seats")),
+        "points.json": export_points(sheet("Rower Points"), master),
     }
     workbook.close()
     for doc in files.values():

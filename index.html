@@ -24,6 +24,7 @@
     <div><label for="rComp">Competition</label><select id="rComp"></select></div>
     <div><label for="rLevel">Level</label><select id="rLevel"></select></div>
     <div><label for="rClass">Class</label><select id="rClass"></select></div>
+    <div id="rDayBox" hidden><label for="rDay">Day</label><select id="rDay"></select></div>
   </div>
   <div class="figs" id="rFigs"></div>
   <h2>Winning prog by year</h2>
@@ -35,16 +36,64 @@
 
 <section data-v="crews">
   <div class="row">
+    <div><label for="cSeason">Season</label><select id="cSeason"></select></div>
     <div><label for="cCrew">VIII</label><select id="cCrew"></select></div>
-    <div><label for="cCmp">Compare VIII</label><select id="cCmp"></select></div>
+    <div class="end"><button class="action" id="cAdd">Add</button></div>
   </div>
-  <svg id="cChart" width="100%" height="240" role="img" aria-label="Prog by date through the season"></svg>
-  <p class="note" id="cKey"></p>
+  <div class="chips" id="cChips"></div>
+  <div class="chart">
+    <svg id="cChart" width="100%" height="260" tabindex="0" role="img" aria-label="Prog by date through the season. Use the left and right arrow keys to read each race day; the results table below has every value."></svg>
+    <div class="tip" id="cTip" role="status" hidden></div>
+  </div>
+  <p class="note">Dotted lines are the average winning BM8+ progs at the Irish Championships.</p>
   <h2>Results</h2>
   <div class="scroll"><table id="cTable"></table></div>
+  <h2>Line-ups</h2>
+  <div class="row"><div><label for="lRace">Race</label><select id="lRace"></select></div></div>
+  <p class="note" id="lInfo"></p>
+  <div class="scroll"><table id="lTable"></table></div>
+  <h2>Rower history</h2>
+  <div class="row"><div><label for="lRower">Rower</label><input id="lRower" list="lRowers" autocomplete="off" placeholder="First or last name"></div></div>
+  <datalist id="lRowers"></datalist>
+  <p class="note" id="lHistoryNote"></p>
+  <div class="scroll"><table id="lHistory"></table></div>
   <h2>Head ranking</h2>
-  <div class="row"><div><label for="cEvent">Head race</label><select id="cEvent"></select></div></div>
+  <div class="row"><div><label for="cEvent">Race</label><select id="cEvent"></select></div></div>
   <div class="scroll"><table id="cRank"></table></div>
+</section>
+
+<section data-v="builder">
+  <div class="row">
+    <div><label for="bBoat">Boat</label><select id="bBoat"></select></div>
+    <div><label for="bList">Points as of</label><select id="bList"></select></div>
+  </div>
+  <div class="figs" id="bFigs"></div>
+  <p id="bLevel"></p>
+  <div class="scroll"><table id="bCrew"></table></div>
+  <p><button class="action quiet" id="bClear">Clear crew</button></p>
+  <p class="note">Limits are the workbook's Championships limits per boat, which use points at 1 January. Coxes don't count.</p>
+  <h2>Find rowers</h2>
+  <p class="note" id="bNext"></p>
+  <div class="row">
+    <div><label for="bSearch">Name</label><input id="bSearch" type="search" autocomplete="off"></div>
+    <div><label for="bClub">Club</label><select id="bClub"></select></div>
+    <div><label for="bGender">Gender</label><select id="bGender"><option value="">All</option><option>Male</option><option>Female</option></select></div>
+    <div><label for="bSort">Order</label><select id="bSort"><option value="name">Name</option><option value="high">Most points</option><option value="low">Fewest points</option></select></div>
+  </div>
+  <p class="note" id="bCount"></p>
+  <table id="bFound"></table>
+</section>
+
+<section data-v="clubs">
+  <div class="row">
+    <div><label for="uClub">Club</label><input id="uClub" list="uClubs" autocomplete="off" type="search"></div>
+    <div><label for="uEvent">Competition</label><select id="uEvent"></select></div>
+    <div><label for="uClass">Class</label><select id="uClass"></select></div>
+  </div>
+  <datalist id="uClubs"></datalist>
+  <div class="figs" id="uFigs"></div>
+  <p class="note" id="uNote"></p>
+  <div class="scroll"><table id="uTable"></table></div>
 </section>
 
 <section data-v="calc">
@@ -61,6 +110,21 @@
   <div class="row"><div><label for="kProg">Target prog %</label><input id="kProg" inputmode="decimal" placeholder="90"></div></div>
   <div class="figs" id="kRev"></div>
   <p class="note" id="kNote"></p>
+  <h2>Training speeds by rate</h2>
+  <div class="row">
+    <div><label for="sTime">2k race time</label><input id="sTime" type="text" autocomplete="off" placeholder="Benchmark"></div>
+    <div><label for="sRate">Race rate</label><input id="sRate" inputmode="decimal" placeholder="From class"></div>
+    <div><label for="sDist">Piece (m)</label><input id="sDist" inputmode="numeric" value="500"></div>
+  </div>
+  <p class="note" id="sNote"></p>
+  <div class="scroll"><table id="sTable"></table></div>
+  <p class="note">Model: Dr Valery Kleshnev, constant effective work per stroke.</p>
+</section>
+
+<section data-v="more">
+  <button class="menu" data-go="training">Training<span>Sessions with raw and rate-adjusted progs</span></button>
+  <button class="menu" data-go="prog-times">Prog times<span>Benchmark 2k times and splits</span></button>
+  <button class="menu" data-go="data">Data<span>What is loaded, and about this app</span></button>
 </section>
 
 <section data-v="training">
@@ -88,7 +152,7 @@
   <p class="note" id="dSrc"></p>
   <div class="scroll"><table id="dTable"></table></div>
   <h2>About</h2>
-  <p>Prog is a crew's speed as a percentage of a benchmark 2k time (Rowing Ireland prognostic times by default). Head-race progs use the BM8+ benchmark for every crew; the dotted target lines are the average Irish Championships winning progs for each level.</p>
+  <p>Prog is a crew's speed as a percentage of a benchmark 2k time (Rowing Ireland prognostic times by default). Progs in the VIIIs tab use the BM8+ benchmark for every crew; the dotted target lines are the average Irish Championships winning progs for each level.</p>
   <p class="note">Results are taken from published regatta results. Spotted a mistake? Report it on the project's GitHub page.</p>
 </section>
 
@@ -97,10 +161,10 @@
 <nav>
   <button data-go="records" aria-current="true">Records</button>
   <button data-go="crews">VIIIs</button>
+  <button data-go="builder">Builder</button>
+  <button data-go="clubs">Clubs</button>
   <button data-go="calc">Calc</button>
-  <button data-go="training">Training</button>
-  <button data-go="prog-times">Prog times</button>
-  <button data-go="data">Data</button>
+  <button data-go="more">More</button>
 </nav>
 
 <script type="module" src="js/app.js"></script>
