@@ -2,10 +2,16 @@
 
 export const LEVELS = ['Club', 'Inter', 'Senior'];
 
-/** Boats the workbook lists a points limit for: rowing seats, cox, which points count, and the limit column. */
+/**
+ * Rowing seats, cox, which points count, and the workbook's limit column for each boat.
+ * Limits work out at 250 a rower for Club and 700 for Inter, so quads and coxless fours use the 4+ column.
+ */
 export const BOATS = {
   '8+': { seats: ['Stroke', '7', '6', '5', '4', '3', '2', 'Bow'], cox: true, kind: 'sweep', limit: '8+' },
   '4+': { seats: ['Stroke', '3', '2', 'Bow'], cox: true, kind: 'sweep', limit: '4+' },
+  '4-': { seats: ['Stroke', '3', '2', 'Bow'], cox: false, kind: 'sweep', limit: '4+' },
+  '4x': { seats: ['Stroke', '3', '2', 'Bow'], cox: false, kind: 'scull', limit: '4+' },
+  '4x+': { seats: ['Stroke', '3', '2', 'Bow'], cox: true, kind: 'scull', limit: '4+' },
   '2-': { seats: ['Stroke', 'Bow'], cox: false, kind: 'sweep', limit: '2x/-' },
   '2x': { seats: ['Stroke', 'Bow'], cox: false, kind: 'scull', limit: '2x/-' },
   '1x': { seats: ['Sculler'], cox: false, kind: 'scull', limit: '1x' },

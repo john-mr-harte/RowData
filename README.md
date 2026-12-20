@@ -4,7 +4,7 @@ A phone-friendly app for rowing results and prognostics:
 
 - **Records**: fastest, average and slowest winning times (with progs) for any class and level at each competition, and the results for every year. The Met's two days are kept separate.
 - **VIIIs**: up to six eights compared through a season against the champs target progs, with results, line-ups, changes between races, rower histories and a ranking for each race.
-- **Builder**: put a crew together from the Rowing Ireland points list and see its points, the lowest level it can enter and the points to spare.
+- **Builder**: put a crew together from the Rowing Ireland points list and see its points, the lowest level it can enter and the points to spare. The limits work out at 250 points a rower for Club and 700 for Inter.
 - **Clubs**: every result for one club across all competitions.
 - **Calc**: time or split to prog, target prog to time, and training speeds at each stroke rate.
 - **More**: training sessions, benchmark prog times, and what data is loaded.
