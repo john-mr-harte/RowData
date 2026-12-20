@@ -1,4 +1,4 @@
-# Never commit the workbook: it holds private training data and athletes' names
+# The workbook stays out of the repository; only the data/ made from it is published
 *.xlsm
 *.xlsx
 *.zip

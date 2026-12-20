@@ -70,11 +70,11 @@ It finds each table by its header row and reads columns by name, so columns can 
 | VIII Races | season, date, event, VIII, level, distance, time | `data/heads/<season>.json` |
 | VIII Seats | crew, seat, rower, club, sweep points | `data/lineups.json` |
 | Rower Points, MasterData (points limits) | scull and sweep points for each list | `data/points.json` |
-| Progs | session, rate, distance, time, prog, rate-adjusted prog | `data/progs.json` |
+| Progs | session, crew names, rate, distance, time, prog, rate-adjusted prog | `data/progs.json` |
 | MasterData | benchmark times and race rates | `data/bench.json` |
 | Irish Event Data (Championships Averages) | BM8+ winning averages, used as target progs | `data/bench.json` |
 
-Seasons come from the workbook's own Season column. After an import, check the printed warnings: exact duplicate rows and rows with no level, class or time are listed in `data/import.json`.
+Seasons come from the workbook's own Season column. After an import, check the printed warnings: exact duplicate rows and rows with no level, no class, or neither a time nor a position are listed in `data/import.json`. Placings published without a time are shown, but never count towards records or averages.
 
 To add a competition, add its rows to `BritEvent` or `IreEvent`. Use `Head` in the Final column for a head race. If it is a regatta where each day is a separate competition, add its name to `two_day_events` in `tools/config.json`. If a club shows up twice in the Clubs tab, add the odd spelling to `js/clubs.js`.
 

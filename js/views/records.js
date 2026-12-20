@@ -8,6 +8,9 @@ let pickedYear = null;
 const pace = row => row.t / row.dist;
 const faster = (a, b) => (pace(b) < pace(a) ? b : a);
 const slower = (a, b) => (pace(b) > pace(a) ? b : a);
+// Some races have placings but no times; those crews never count as the fastest.
+const timed = rows => rows.filter(row => row.t);
+const fastestOf = rows => (timed(rows).length ? timed(rows).reduce(faster) : rows[0]);
 const NON_QUALIFIER = 'Fastest non-qualifier'; // Henley: the time that just missed out
 
 const hasPosition = row => Number.isFinite(+row.pos) && +row.pos > 0;
@@ -15,9 +18,9 @@ const progOf = row => prog(riBenchmark(row.class), row.t, row.dist);
 
 function winnerOf(rows, isFinal, isHead) {
   const placed = rows.filter(hasPosition);
-  if (isFinal) return placed.find(row => +row.pos === 1) || rows.reduce(faster);
+  if (isFinal) return placed.find(row => +row.pos === 1) || fastestOf(rows);
   if (isHead && placed.length) return placed.reduce((best, row) => (+row.pos < +best.pos ? row : best));
-  return rows.reduce(faster);
+  return fastestOf(rows);
 }
 
 function fillLevels() {
@@ -38,7 +41,7 @@ function fillClasses() {
 function rankDay(rows, day) {
   const ranked = [];
   for (const year of unique(rows.map(row => row.year))) {
-    rows.filter(row => row.year === year && row.day === day).sort((a, b) => pace(a) - pace(b))
+    timed(rows).filter(row => row.year === year && row.day === day).sort((a, b) => pace(a) - pace(b))
       .forEach((row, i) => ranked.push({ ...row, pos: i + 1 }));
   }
   return ranked;
@@ -58,12 +61,12 @@ function figure(label, seconds, cls, note) {
 
 function renderBars(winners) {
   const progs = winners.map(row => progOf(row) || 0);
-  const low = Math.min(...progs) - 0.03;
+  const low = Math.min(...progs.filter(Boolean)) - 0.03;
   const high = Math.max(...progs);
   $('rBars').innerHTML = winners.map((row, i) => {
     const width = progs[i] ? Math.max(4, (progs[i] - low) / (high - low) * 100) : 4;
     return `<button class="bar" data-y="${row.year}" aria-pressed="${row.year === pickedYear}"><span>${row.year}</span>`
-      + `<i style="width:${width}%"></i><s>${formatTime(row.t)} · ${formatPercent(progs[i] || null)}</s></button>`;
+      + `<i style="width:${width}%"></i><s>${row.t ? `${formatTime(row.t)} · ${formatPercent(progs[i] || null)}` : 'No time given'}</s></button>`;
   }).join('');
 }
 
@@ -78,7 +81,7 @@ function renderYear(rows, title, extraRows) {
     + [...shown, ...extra].map(row => {
       const crew = row.crew && row.crew.length < 3 ? ' ' + escapeHtml(row.crew) : '';
       return `<tr><td>${escapeHtml(row.pos)}</td><td>${escapeHtml(row.club)}${crew}${row.perDay ? `<br><span class="note">${escapeHtml(row.final)}</span>` : ''}</td><td class="n">${formatTime(row.t)}</td>`
-        + `<td class="n">${row.final === NON_QUALIFIER ? '—' : formatPercent(winningTime / row.t)}</td><td class="n">${formatPercent(progOf(row))}</td></tr>`;
+        + `<td class="n">${row.final === NON_QUALIFIER ? '—' : formatPercent(winningTime && row.t ? winningTime / row.t : null)}</td><td class="n">${formatPercent(progOf(row))}</td></tr>`;
     }).join('') + '</tbody>';
 }
 
@@ -105,13 +108,17 @@ function render() {
   }
 
   const winners = years.map(year => winnerOf(rows.filter(row => row.year === year), isFinal, isHead));
-  const best = winners.reduce(faster);
-  const worst = winners.reduce(slower);
-  const average = winners.reduce((sum, row) => sum + pace(row) * 2000, 0) / winners.length;
+  const withTimes = timed(winners);
   const scaled = rows.some(row => row.dist !== 2000) ? ' (as 2k)' : '';
-  $('rFigs').innerHTML = figure('Record' + scaled, pace(best) * 2000, cls, `${best.club} ${best.year}`)
-    + figure('Average winner' + scaled, average, cls, winners.length === 1 ? '1 year' : `${winners.length} years`)
-    + figure('Slowest winner' + scaled, pace(worst) * 2000, cls, `${worst.club} ${worst.year}`);
+  if (!withTimes.length) $('rFigs').innerHTML = '<p class="note">No winning times recorded for this choice.</p>';
+  else {
+    const best = withTimes.reduce(faster);
+    const worst = withTimes.reduce(slower);
+    const average = withTimes.reduce((sum, row) => sum + pace(row) * 2000, 0) / withTimes.length;
+    $('rFigs').innerHTML = figure('Record' + scaled, pace(best) * 2000, cls, `${best.club} ${best.year}`)
+      + figure('Average winner' + scaled, average, cls, withTimes.length === 1 ? '1 year' : `${withTimes.length} years`)
+      + figure('Slowest winner' + scaled, pace(worst) * 2000, cls, `${worst.club} ${worst.year}`);
+  }
 
   if (!years.includes(pickedYear)) pickedYear = years.at(-1);
   renderBars(winners);

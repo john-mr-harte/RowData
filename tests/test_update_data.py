@@ -42,13 +42,22 @@ class TableTests(unittest.TestCase):
 class ExportTests(unittest.TestCase):
     def test_result_columns_line_up_and_date_is_the_last_day(self):
         rows = [[None, *ud.RESULT_HEADERS], result_row(),
-                result_row(Date=datetime.datetime(2026, 7, 12), Position=None), result_row(Time=None)]
+                result_row(Date=datetime.datetime(2026, 7, 12), Position=None),
+                result_row(Time=None, Position=None)]
         files = ud.export_results(rows, "irl", "Irish Event Data")
         doc = files["results/irl-irish-championships-2026.json"]
         self.assertEqual(doc["date"], "2026-07-12")
         self.assertEqual(len(doc["rows"]), 2)
         first = dict(zip(doc["cols"], doc["rows"][0]))
         self.assertEqual((first["pctClass"], first["riProg"], first["catWin"], first["t"]), (1, 0.98, 1, 321))
+
+    def test_placings_without_a_time_are_kept(self):
+        rows = [[None, *ud.RESULT_HEADERS], result_row(Time=None, Position=2, **{"% Class": "", "RI Prog": ""})]
+        files = ud.export_results(rows, "irl", "Irish Event Data")
+        doc = files["results/irl-irish-championships-2026.json"]
+        first = dict(zip(doc["cols"], doc["rows"][0]))
+        self.assertEqual((first["pos"], first["t"], first["riProg"]), (2, None, None))
+        self.assertEqual(ud.validate(files, "w.xlsm", 0)["status"], "ok")
 
     def test_heads_group_by_season_and_leave_out_excluded_events_and_names(self):
         def race(season, date, event):

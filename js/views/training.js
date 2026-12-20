@@ -16,8 +16,10 @@ function render() {
     .slice(0, MAX_ROWS);
   $('tTable').innerHTML = '<thead><tr><th>Date</th><th>Session</th><th>Class</th><th class="n">Dist</th><th class="n">Rate</th><th class="n">Prog</th><th class="n">Rate adj.</th></tr></thead><tbody>'
     + rows.map(row => {
-      const name = [row.shell, String(row.comment).slice(0, 32)].filter(Boolean).join(' · ') || row.dataset;
-      return `<tr><td>${formatDate(row.date)}</td><td>${escapeHtml(name)}</td><td>${escapeHtml(row.class)}</td>`
+      const shell = row.shell === '-' ? '' : row.shell;
+      const name = [shell, String(row.comment).slice(0, 32)].filter(Boolean).join(' · ') || row.dataset;
+      const crew = row.names && row.names !== shell ? `<br><span class="note">${escapeHtml(row.names)}</span>` : '';
+      return `<tr><td>${formatDate(row.date)}</td><td>${escapeHtml(name)}${crew}</td><td>${escapeHtml(row.class)}</td>`
         + `<td class="n">${row.distance ? row.distance + ' m' : ''}</td>`
         + `<td class="n">${row.rate ?? '—'}${row.raceRate ? '/' + row.raceRate : ''}</td>`
         + `<td class="n">${formatPercent(row.prog)}</td><td class="n">${formatPercent(row.rateAdjProg)}</td></tr>`;

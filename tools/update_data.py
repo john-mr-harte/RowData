@@ -40,7 +40,7 @@ RESULT_HEADERS = ["Event", "Day", "Level", "Date", "Class", "Final", "Position",
                   "Lane", "Time", "Dist(m)", "% Class", "RI Prog", "Cat Win"]
 HEAD_HEADERS = ["Season", "Date", "Event", "VIII", "Your Level", "Entered As", "Distance", "Time", "Prog"]
 SESSION_HEADERS = ["Date", "Dataset", "Class", "British Event", "British Level", "Irish Event", "Irish Level",
-                   "Location", "Shell", "Comment"]
+                   "Location", "Shell", "Comment", "Names (strk -> bow - cox)"]
 BENCH_HEADERS = ["Class", "Event", "Year", "Club Country", "Time", "Split", "Distance"]
 RATE_HEADERS = ["Class", "Race Rate"]
 SEAT_HEADERS = ["Entry ID", "Date", "Event", "VIII", "Seat", "Rower", "Rower ID", "Rower Club", "Sweep Pts"]
@@ -131,7 +131,8 @@ def export_results(rows, source, sheet, two_day_events=()):
     groups = {}
     for row in read_table(rows, RESULT_HEADERS, sheet):
         date, time = iso(row["Date"]), seconds(row["Time"])
-        if not row["Event"] or not date or time is None:
+        # Some races are published with placings but no times; those still count.
+        if not row["Event"] or not date or (time is None and number(row["Position"]) is None):
             continue
         event, year = str(row["Event"]).strip(), int(date[:4])
         doc = groups.setdefault((event, year), {
@@ -222,10 +223,11 @@ def export_sessions(rows):
             text(row["Comment"]), number(row["Rate"]), number(row["Distance"]),
             seconds(row["Elapsed Time"]), seconds(row["Split"]), number(row["Prog"]), number(row["Race Rate"]),
             number(row["Rate Adj Prog"]), number(row["Race Speed"]), number(row["DPS(m)"]),
+            text(row["Names (strk -> bow - cox)"]),
         ])
     return {
         "cols": ["date", "dataset", "class", "location", "shell", "comment", "rate", "distance", "elapsed",
-                 "split", "prog", "raceRate", "rateAdjProg", "speed", "dps"],
+                 "split", "prog", "raceRate", "rateAdjProg", "speed", "dps", "names"],
         "rows": sorted(sessions, key=lambda session: session[0]),
     }
 
@@ -257,14 +259,14 @@ def export_bench(master_rows, irish_rows, head_class):
 # ---------- validation and output ----------
 
 def validate(files, workbook, excluded):
-    """Report exact duplicate rows and results with no level, class or time."""
+    """Report exact duplicate rows and results with no level, no class, or neither a time nor a position."""
     duplicates, missing = [], []
     for name, doc in files.items():
         counts = collections.Counter(json.dumps(row) for row in doc["rows"])
         duplicates += [{"file": name, "row": json.loads(row)} for row, count in counts.items() if count > 1]
         if name.startswith("results/"):
-            required = [doc["cols"].index(column) for column in ("level", "class", "t")]
-            if any(not row[i] for row in doc["rows"] for i in required):
+            level, cls, time, position = (doc["cols"].index(column) for column in ("level", "class", "t", "pos"))
+            if any(not row[level] or not row[cls] or not (row[time] or row[position]) for row in doc["rows"]):
                 missing.append(name)
     return {
         "schema": SCHEMA,
