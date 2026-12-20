@@ -1,12 +1,10 @@
 {
  "schema": 1,
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "files": [
   "bench.json",
-  "crews/2026-27.json",
   "heads/2025-26.json",
   "heads/2026-27.json",
-  "import.json",
   "progs.json",
   "results/brit-bucs-regatta-2021.json",
   "results/brit-bucs-regatta-2022.json",

@@ -1,1 +1,1 @@
-{"source":"irl","event":"Irish Championships","year":2015,"date":"2015-07-12","rows":[["","Inter","BW1x","A Final",1,"","Cork BC","",470.85,2000,0.91324200913242,1,""]],"cols":["day","level","class","final","pos","crew","club","lane","t","dist","pctClass","riProg","catWin"],"schema":1}
+{"source":"irl","event":"Irish Championships","year":2015,"date":"2015-07-12","cols":["day","level","class","final","pos","crew","club","lane","t","dist","pctClass","riProg","catWin"],"rows":[["","Inter","BW1x","A Final",1,"","Cork BC","",470.85,2000,1,0.91324200913242,1]],"schema":1}

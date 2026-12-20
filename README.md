@@ -7,70 +7,71 @@ A phone-friendly app for rowing results and prognostics:
 - **Prog times**: raw 2k benchmark times and splits for Rowing Ireland, world records and U23 classes.
 - **Calc**: time or split to prog, split, 2k equivalent and speed; target prog to the time and split needed.
 
-It is a static web app (plain HTML and JavaScript, no build step) that reads JSON files from `data/`. It runs on GitHub Pages for free, installs on a phone's home screen, and works offline with the last data it loaded.
+It is a static web app (plain HTML, CSS and JavaScript modules, no build step) that reads JSON files from `data/`. It can be hosted free on GitHub Pages, installs on a phone's home screen, and works offline with the last data it loaded.
 
 ## Project layout
 
 ```
-index.html              the app
-manifest.webmanifest    name, icon and colours for "Add to Home Screen"
+index.html              page structure
+css/app.css             styles
+js/app.js               entry point: tabs, loading, service worker
+js/data.js              loads data/ and keeps an offline copy
+js/format.js            pure helpers (times, dates, prog); unit tested
+js/dom.js               DOM and saved-choice helpers
+js/views/*.js           one file per tab
 sw.js                   offline support
-icons/                  app icons
+manifest.webmanifest    name, icon and colours for "Add to Home Screen"
+icons/                  app icons (made by tools/generate_icons.py from reference/)
 data/                   the data the app reads (generated, do not edit by hand)
   index.json            list of data files and the date they were made
-  bench.json            benchmark 2k times (RI, WR, U23) and head-race target progs
+  import.json           validation report from the last import
+  bench.json            benchmark 2k times (RI, WR, U23) and championship target progs
+  progs.json            training sessions
   results/*.json        one file per event per year
-  heads/*.json          one file per season of head-race results
-  crews/*.json          crew-register summaries (no athlete names)
-  progs.json            training and rate-adjusted prog sessions (no athlete names)
+  heads/*.json          one file per season of VIII races
 tools/update_data.py    rebuilds data/ from the progs workbook
-tools/config.json       head-race events to keep private, target progs, head-race benchmark class
+tools/config.json       VIII race events to leave out, and the head-race benchmark class
+scripts/                local server and Android packaging helpers
+tests/                  importer and app tests
+android/                Capacitor Android project
 ```
 
-## First-time setup
+To add a tab: create `js/views/<name>.js` with `init()` and `update()`, list it in `VIEWS` in `js/app.js`, add its section and button to `index.html`, and add the file to `SHELL` in `sw.js` (a test checks this).
 
-1. Create a new repository on GitHub, for example `rowing-progs`. Public is needed for free GitHub Pages.
-2. Put these files in it. From a terminal in this folder:
-   ```bash
-   git init
-   git add .
-   git commit -m "First version"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/rowing-progs.git
-   git push -u origin main
-   ```
-3. On GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`, **Save**.
-4. After a minute or so the app is live at `https://<your-username>.github.io/rowing-progs/`.
+## Publishing
+
+On GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`, **Save**. After a minute or so the app is live at `https://john-mr-harte.github.io/RowData/`.
 
 ## Updating the data
 
 Whenever you add results to the workbook:
 
 ```bash
+python -m pip install -r requirements.txt
 python tools/update_data.py path/to/JHarte-Progs.xlsm
 git add data
 git commit -m "Add Dublin Head results"
 git push
 ```
 
-The script needs `openpyxl` (`pip install openpyxl`). It finds each table by its header row, so it keeps working as sheets grow and new `VIIIs` season sheets are added. It reads:
+It finds each table by its header row and reads columns by name, so columns can move and sheets can grow. If a table or column heading it needs is missing, it stops and leaves `data/` unchanged. It reads:
 
-| Sheet | Table it looks for | Becomes |
+| Sheet | What it takes | Becomes |
 |---|---|---|
-| Irish Event Data | Event, Day, Level, Date, Class, Final, Position, Num, Crew, Club, Lane, Time, Dist(m) | `data/results/irl-*.json` |
-| British Event Data | same columns | `data/results/brit-*.json` |
-| every sheet starting `VIIIs` | Date, VIII, Prog, Level, Event, Distance, Time (and Level, Target Prog) | `data/heads/<season>.json` |
-| MasterData | Class, Event, Year, Club Country, Time | `data/bench.json` |
-| VIII crew register sheets | Crew ID, club, target level, line-up summary | `data/crews/<season>.json` |
-| `Progs` | date, class, rate, distance, time, prog and rate-adjusted prog | `data/progs.json` |
+| Irish Event Data | every result | `data/results/irl-*.json` |
+| British Event Data | every result | `data/results/brit-*.json` |
+| VIII Races | season, date, event, VIII, level, distance, time | `data/heads/<season>.json` |
+| Progs | session, rate, distance, time, prog, rate-adjusted prog | `data/progs.json` |
+| MasterData | benchmark times and race rates | `data/bench.json` |
+| Irish Event Data (Championships Averages) | BM8+ winning averages, used as target progs | `data/bench.json` |
 
-Seasons run from August to July, so a head on 14 Nov 2026 goes into `2026-27`.
+Seasons come from the workbook's own Season column. After an import, check the printed warnings: exact duplicate rows and rows with no level, class or time are listed in `data/import.json`.
 
-The workbook itself is never committed (see `.gitignore`): it contains athletes' names and private training data. Only the tables above go into `data/`.
+The workbook itself is not committed (see `.gitignore`).
 
-**Keeping things private:** head-race rows whose event is listed under `exclude_head_events` in `tools/config.json` are left out of the public data. It starts with `"Pieces"` (internal training pieces). Add any other event names you don't want published.
+**Leaving events out:** VIII races whose event is listed under `exclude_head_events` in `tools/config.json` are not exported. It starts with `"Pieces"` (training pieces, not races).
 
-Phones pick up new data the next time the app is opened with a connection. Result JSON is loaded on demand, and indexed data remains available offline. A change to the app itself (`index.html`) can take one extra open to appear, because the old version is served from the offline cache first; bump `CACHE` in `sw.js` when you change the app so old copies are cleared.
+Phones pick up new data the next time the app is opened with a connection. Result JSON is loaded on demand, and indexed data remains available offline. A change to the app itself can take one extra open to appear, because the old version is served from the offline cache first; bump `CACHE` in `sw.js` when you change the app so old copies are cleared.
 
 ## Installing on a phone
 
@@ -93,20 +94,20 @@ On Android, open the repository or downloaded APK, allow installation from brows
 
 `prog = benchmark 2k time ÷ (time ÷ distance × 2000)`
 
-Race results use the Rowing Ireland time for the crew's class (for example BM8+ for a club or inter eight). Head results use the BM8+ time for every crew, as the workbook does; the dotted target lines are the levels' champs target progs from the workbook.
+Race results use the Rowing Ireland time for the crew's class (for example BM8+ for a club or inter eight). Head results use the BM8+ time for every crew, as the workbook does; the dotted target lines are the average winning BM8+ progs at the Irish Championships, from the workbook.
 
 ## Testing locally
 
 ```bash
-python -m http.server 8000
+npm start
 ```
 
-then open http://localhost:8000. (Opening `index.html` straight from the disk won't work, because browsers block it from reading the data files.)
+then open http://localhost:8000. Use this rather than `python -m http.server`, which on some Windows PCs serves `.js` files with the wrong type so the app does not start.
 
-Run the focused workbook-export tests with:
+Run all the tests (importer and app; GitHub runs them on every push):
 
 ```bash
-python -m unittest discover -s tests -v
+npm test
 ```
 
 ## Later: app stores

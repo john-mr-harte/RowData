@@ -8,6 +8,8 @@ PUBLIC = [
     "index.html",
     "manifest.webmanifest",
     "sw.js",
+    "css",
+    "js",
     "data",
     "icons",
 ]

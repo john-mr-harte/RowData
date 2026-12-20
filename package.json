@@ -2,12 +2,17 @@
   "name": "rowdata",
   "private": true,
   "version": "1.0.0",
+  "type": "module",
   "scripts": {
+    "start": "python scripts/serve.py",
+    "data:update": "python tools/update_data.py JHarte-Progs.xlsm",
+    "test": "npm run test:data && npm run test:app",
+    "test:data": "python -m unittest discover -s tests -v",
+    "test:app": "node --test tests/format.test.js tests/shell.test.js",
     "prepare:www": "python scripts/copy_web.py",
     "android:add": "npm run prepare:www && npx cap add android",
     "android:sync": "npm run prepare:www && npx cap sync android",
-    "android:build": "npm run android:sync && cd android && gradlew assembleDebug && cd .. && python scripts/copy_apk.py",
-    "test": "python -m unittest discover -s tests -v"
+    "android:build": "npm run android:sync && cd android && gradlew assembleDebug && cd .. && python scripts/copy_apk.py"
   },
   "devDependencies": {
     "@capacitor/android": "^7.4.4",

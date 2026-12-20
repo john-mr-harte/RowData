@@ -14,3 +14,8 @@ android/app/build/
 android/build/
 www/
 dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.coverage
+coverage.xml

@@ -1,5 +1,4 @@
 {
   "exclude_head_events": ["Pieces"],
-  "head_class": "BM8+",
-  "head_targets": {"Senior": 0.9197, "Inter": 0.9025, "Club": 0.8899}
+  "head_class": "BM8+"
 }

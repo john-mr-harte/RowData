@@ -1,26 +1,53 @@
 // Offline support. App files: served from cache, refreshed in the background.
 // Data files: network first, so new results show as soon as they are pushed; cache when offline.
-const CACHE = 'rowdata-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+// Bump CACHE whenever an app file changes, and list every new app file in SHELL.
+const CACHE = 'rowdata-v2';
+const SHELL = [
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  'js/app.js', 'js/data.js', 'js/dom.js', 'js/format.js',
+  'js/views/calc.js', 'js/views/crews.js', 'js/views/data-info.js',
+  'js/views/prog-times.js', 'js/views/records.js', 'js/views/training.js',
+  'icons/icon-192.png', 'icons/icon-512.png',
+];
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+
+async function fetchAndCache(request) {
+  const response = await fetch(request);
+  if (response.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
+async function dataResponse(request) {
+  try {
+    return await fetchAndCache(request);
+  } catch (error) {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.includes('/data/')) {
-    e.respondWith(fetch(e.request).then(r => {
-      const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
-    }).catch(() => caches.match(e.request)));
+    event.respondWith(dataResponse(request));
     return;
   }
-  e.respondWith(caches.match(e.request).then(hit => {
-    const net = fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; });
-    return hit || net;
-  }));
+  const refresh = fetchAndCache(request);
+  event.waitUntil(refresh.catch(() => {})); // offline: the cached copy is enough
+  event.respondWith(caches.match(request).then(cached => cached || refresh));
 });
