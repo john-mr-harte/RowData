@@ -6,11 +6,22 @@
   "heads/2025-26.json",
   "heads/2026-27.json",
   "progs.json",
+  "results/brit-bucs-head-2023.json",
   "results/brit-bucs-regatta-2021.json",
   "results/brit-bucs-regatta-2022.json",
   "results/brit-bucs-regatta-2023.json",
   "results/brit-bucs-regatta-2024.json",
   "results/brit-bucs-regatta-2025.json",
+  "results/brit-henley-royal-regatta-2016.json",
+  "results/brit-henley-royal-regatta-2017.json",
+  "results/brit-henley-royal-regatta-2018.json",
+  "results/brit-henley-royal-regatta-2019.json",
+  "results/brit-henley-royal-regatta-2021.json",
+  "results/brit-henley-royal-regatta-2022.json",
+  "results/brit-henley-royal-regatta-2023.json",
+  "results/brit-henley-royal-regatta-2024.json",
+  "results/brit-henley-royal-regatta-2025.json",
+  "results/brit-henley-royal-regatta-2026.json",
   "results/brit-hwr-2024.json",
   "results/brit-hwr-tt-2021.json",
   "results/brit-hwr-tt-2022.json",
@@ -35,6 +46,13 @@
   "results/irl-qub-hor-2026.json"
  ],
  "resultIndex": [
+  {
+   "file": "results/brit-bucs-head-2023.json",
+   "event": "BUCS Head",
+   "year": 2023,
+   "date": "2023-02-19",
+   "rows": 344
+  },
   {
    "file": "results/brit-bucs-regatta-2021.json",
    "event": "BUCS Regatta",
@@ -69,6 +87,76 @@
    "year": 2025,
    "date": "2025-05-05",
    "rows": 1003
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2016.json",
+   "event": "Henley Royal Regatta",
+   "year": 2016,
+   "date": "2016-07-03",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2017.json",
+   "event": "Henley Royal Regatta",
+   "year": 2017,
+   "date": "2017-07-02",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2018.json",
+   "event": "Henley Royal Regatta",
+   "year": 2018,
+   "date": "2018-07-08",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2019.json",
+   "event": "Henley Royal Regatta",
+   "year": 2019,
+   "date": "2019-07-07",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2021.json",
+   "event": "Henley Royal Regatta",
+   "year": 2021,
+   "date": "2021-08-15",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2022.json",
+   "event": "Henley Royal Regatta",
+   "year": 2022,
+   "date": "2022-07-03",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2023.json",
+   "event": "Henley Royal Regatta",
+   "year": 2023,
+   "date": "2023-07-02",
+   "rows": 2
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2024.json",
+   "event": "Henley Royal Regatta",
+   "year": 2024,
+   "date": "2024-07-07",
+   "rows": 4
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2025.json",
+   "event": "Henley Royal Regatta",
+   "year": 2025,
+   "date": "2025-07-06",
+   "rows": 4
+  },
+  {
+   "file": "results/brit-henley-royal-regatta-2026.json",
+   "event": "Henley Royal Regatta",
+   "year": 2026,
+   "date": "2026-07-05",
+   "rows": 4
   },
   {
    "file": "results/brit-hwr-2024.json",
