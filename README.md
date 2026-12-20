@@ -95,11 +95,23 @@ It then opens full-screen with its own icon, like any other app.
 
 ### Download the Android APK
 
-The repository includes a direct-install debug APK at:
+The repository includes a direct-install APK at:
 
 - [RowData.apk](./releases/RowData.apk)
 
 On Android, open the repository or downloaded APK, allow installation from browser/file-manager downloads if prompted, and select **Install**. For a Play Store release, generate a signed release AAB in Android Studio.
+
+### Rebuilding the APK
+
+```bash
+npm run android:build                      # test, build and check releases/RowData.apk
+npm run android:build -- --import-data     # read JHarte-Progs.xlsm into data/ first
+npm run android:build -- --install         # then install it on a phone connected by USB
+```
+
+This needs Node, JDK 21 and the Android SDK (Android Studio includes the SDK). The APK carries its own copy of `data/`, so rebuild it after a data update; it does not fetch new results from GitHub as the web app does.
+
+The APK is signed with this PC's debug key, `~/.android/debug.keystore`. Keep a copy of that file: an APK built with a different key will not install over the old one until the old app is uninstalled.
 
 ## How prog is worked out
 
@@ -123,7 +135,7 @@ npm test
 
 ## Later: app stores
 
-The same code can be wrapped with [Capacitor](https://capacitorjs.com/) to build Android and iOS apps. The data would still update from this repository without a store release. Apple usually rejects apps that are just a website in a wrapper (App Review guideline 4.2), so an iOS store version would need more native features than this.
+The Android app already wraps this code with [Capacitor](https://capacitorjs.com/), which can also build an iOS app. The data is packed into the app, so new results need a new release unless the app is changed to fetch them. Apple usually rejects apps that are just a website in a wrapper (App Review guideline 4.2), so an iOS store version would need more native features than this.
 
 ## Licence
 

@@ -7,8 +7,8 @@ android {
         applicationId "com.rowingprogs.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode((findProperty("appVersionCode") ?: "1") as int) // set by scripts/build_apk.py
+        versionName(findProperty("appVersionName") ?: "dev")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

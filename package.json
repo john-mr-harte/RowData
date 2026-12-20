@@ -12,7 +12,7 @@
     "prepare:www": "python scripts/copy_web.py",
     "android:add": "npm run prepare:www && npx cap add android",
     "android:sync": "npm run prepare:www && npx cap sync android",
-    "android:build": "npm run android:sync && cd android && gradlew assembleDebug && cd .. && python scripts/copy_apk.py"
+    "android:build": "python scripts/build_apk.py"
   },
   "devDependencies": {
     "@capacitor/android": "^7.4.4",

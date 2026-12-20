@@ -44,4 +44,11 @@ async function start() {
 }
 
 start();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  if (window.Capacitor?.isNativePlatform?.()) {
+    // The APK already holds every file; a cache would only show the old version after an update.
+    navigator.serviceWorker.getRegistrations().then(found => found.forEach(worker => worker.unregister())).catch(() => {});
+  } else {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
